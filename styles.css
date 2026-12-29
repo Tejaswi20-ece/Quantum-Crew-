@@ -459,6 +459,27 @@ code {
   cursor: pointer;
 }
 
+.btn-stop-voice {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1.5px solid #fca5a5;
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn-stop-voice:hover {
+  background: #fecaca;
+}
+
+.msg-play-btn.playing {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
 .followup-bar {
   background: #fffbeb;
   border: 1px solid #fcd34d;

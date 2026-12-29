@@ -66,10 +66,13 @@
               <h2>1. Voice Assistant <span class="te-muted">• మాట్లాడండి</span></h2>
               <p class="card-sub">Tap the mic and speak in Telugu, English, or Tenglish — or try a sample below.</p>
             </div>
-            <label class="toggle-wrap" title="Read replies aloud automatically">
-              <input type="checkbox" id="autoSpeakToggle" checked>
-              <span>Auto-Speak</span>
-            </label>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button id="stopVoiceBtn" class="btn-stop-voice hidden" type="button" title="Stop speaking">⏹ Stop Voice</button>
+              <label class="toggle-wrap" title="Read replies aloud automatically">
+                <input type="checkbox" id="autoSpeakToggle" checked>
+                <span>Auto-Speak</span>
+              </label>
+            </div>
           </div>
 
           <div class="mic-area">

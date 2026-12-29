@@ -18,6 +18,9 @@ const state = {
   audioChunks: [],
   recognition: null,
   tesseractReady: false,
+  currentAudio: null,
+  activePlayBtn: null,
+  speakToken: 0,
 };
 
 // ---------- DOM ----------
@@ -31,6 +34,7 @@ const els = {
   micLabel: $("micLabel"),
   micHint: $("micHint"),
   autoSpeakToggle: $("autoSpeakToggle"),
+  stopVoiceBtn: $("stopVoiceBtn"),
   chatBox: $("chatBox"),
   followUpBar: $("followUpBar"),
   followUpText: $("followUpText"),
@@ -135,6 +139,7 @@ function setStepper(step) {
 // ---------- Events ----------
 function bindEvents() {
   els.micBtn.addEventListener("click", toggleRecording);
+  els.stopVoiceBtn.addEventListener("click", stopSpeaking);
 
   document.querySelectorAll(".chip[data-sample]").forEach((btn) => {
     btn.addEventListener("click", () => handleUserQuery(btn.dataset.sample));
@@ -184,6 +189,7 @@ function bindEvents() {
 
 // ---------- Voice Input (Sarvam Saaras STT + Web Speech Fallback) ----------
 async function toggleRecording() {
+  stopSpeaking();
   if (state.recording) {
     stopRecording();
     return;
@@ -303,10 +309,45 @@ function blobToBase64(blob) {
   });
 }
 
-// ---------- Voice Output (Sarvam Bulbul TTS + Browser Fallback) ----------
-async function speakText(textTe, textEn) {
+// ---------- Voice Output (Sarvam Bulbul TTS + Browser Fallback + Stop Control) ----------
+function stopSpeaking() {
+  state.speakToken++;
+  if (state.currentAudio) {
+    try {
+      state.currentAudio.pause();
+      state.currentAudio.currentTime = 0;
+    } catch {}
+    state.currentAudio = null;
+  }
+  if ("speechSynthesis" in window) {
+    try { window.speechSynthesis.cancel(); } catch {}
+  }
+  if (state.activePlayBtn) {
+    state.activePlayBtn.textContent = "🔊 Play Voice";
+    state.activePlayBtn.classList.remove("playing");
+    state.activePlayBtn = null;
+  }
+  els.stopVoiceBtn.classList.add("hidden");
+}
+
+async function speakText(textTe, textEn, btnEl = null) {
+  // Clicking the currently playing button toggles it off!
+  if (btnEl && state.activePlayBtn === btnEl) {
+    stopSpeaking();
+    return;
+  }
+  stopSpeaking();
+  const myToken = state.speakToken;
+
   const speakStr = (els.langSelect.value === "te-IN" ? (textTe || textEn) : (textEn || textTe)) || "";
   if (!speakStr.trim()) return;
+
+  if (btnEl) {
+    state.activePlayBtn = btnEl;
+    btnEl.textContent = "⏹ Stop Voice";
+    btnEl.classList.add("playing");
+  }
+  els.stopVoiceBtn.classList.remove("hidden");
 
   if (state.sarvamLive) {
     try {
@@ -320,8 +361,12 @@ async function speakText(textTe, textEn) {
         }),
       });
       const data = await res.json();
+      if (myToken !== state.speakToken) return;
       if (res.ok && data.audioBase64) {
         const audio = new Audio(`data:${data.mimeType || "audio/mpeg"};base64,${data.audioBase64}`);
+        state.currentAudio = audio;
+        audio.onended = stopSpeaking;
+        audio.onerror = stopSpeaking;
         await audio.play();
         return;
       }
@@ -341,7 +386,11 @@ async function speakText(textTe, textEn) {
     const inVoice = voices.find((v) => v.lang.toLowerCase().includes("en-in"));
     if (els.langSelect.value === "te-IN" && teVoice) utter.voice = teVoice;
     else if (inVoice) utter.voice = inVoice;
+    utter.onend = stopSpeaking;
+    utter.onerror = stopSpeaking;
     window.speechSynthesis.speak(utter);
+  } else {
+    stopSpeaking();
   }
 }
 
@@ -522,7 +571,8 @@ function addChatMessage(role, teText, enText) {
       ${enText ? `<div class="msg-en">${escapeHtml(enText)}</div>` : ""}
       <button class="msg-play-btn" type="button">🔊 Play Voice</button>
     `;
-    div.querySelector(".msg-play-btn").addEventListener("click", () => speakText(teText, enText));
+    const playBtn = div.querySelector(".msg-play-btn");
+    playBtn.addEventListener("click", () => speakText(teText, enText, playBtn));
   }
   els.chatBox.appendChild(div);
   els.chatBox.scrollTop = els.chatBox.scrollHeight;
@@ -997,6 +1047,7 @@ function exportSchemesJson() {
 }
 
 function resetSession() {
+  stopSpeaking();
   state.matchedIds = [];
   state.docStatus = {};
   state.uploadedPhotos = [];
