@@ -450,7 +450,7 @@ async function handleUserQuery(text) {
 
     try {
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 5000);
+      const timer = setTimeout(() => ctrl.abort(), 7500);
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -638,7 +638,7 @@ function localAgentAnalyze(input) {
   const extracted = {};
 
   // Direct short answer mapping based on pending follow-up question!
-  const trimmed = input.trim();
+  const trimmed = input.trim().replace(/[.,!?\u0964]+$/g, "").trim();
   const isYes = /^(yes|yeah|yep|ha|haan|undi|avunu|ఉంది|అవును|ఉన్నది)/i.test(trimmed);
   const isNo = /^(no|nope|ledu|kaadu|inka ledu|లేదు|కాదు|ఇంకా లేదు)/i.test(trimmed);
   if (state.pendingField === "rice_card") {
@@ -648,53 +648,71 @@ function localAgentAnalyze(input) {
     if (isYes) extracted.sadarem = "Yes";
     if (isNo) extracted.sadarem = "No";
   } else if (state.pendingField === "age" && !extracted.age) {
-    const justNum = trimmed.match(/^(\d{1,3})$/);
-    if (justNum) extracted.age = justNum[1];
+    const justNum = trimmed.match(/\b(\d{1,3})\b/);
+    if (justNum && Number(justNum[1]) >= 1 && Number(justNum[1]) <= 120) extracted.age = justNum[1];
   } else if (state.pendingField === "phone" && !extracted.phone) {
     const justPhone = trimmed.replace(/\D/g, "");
     if (justPhone.length === 10) extracted.phone = justPhone;
   } else if (state.pendingField === "name" && !extracted.name) {
-    if (trimmed.length >= 2 && trimmed.length <= 30 && /^[A-Za-z\s.\u0C00-\u0C7F]+$/.test(trimmed) && !isYes && !isNo) {
-      extracted.name = trimmed;
+    const stripped = trimmed.replace(/^(నా పేరు|పేరు|my name is|na peru|naa peru)\s*/i, "").replace(/\s*(గారు)$/,"").trim();
+    if (stripped.length >= 2 && stripped.length <= 32 && /^[A-Za-z\s.\u0C00-\u0C7F]+$/.test(stripped) && !isYes && !isNo) {
+      extracted.name = stripped;
     }
   } else if (state.pendingField === "village" && !extracted.village) {
-    if (trimmed.length >= 2 && trimmed.length <= 32 && !/\d/.test(trimmed)) {
-      extracted.village = trimmed;
+    const stripped = trimmed.replace(/^(మా ఊరు|ఊరు|నా ఊరు|from|village)\s*/i, "").trim();
+    if (stripped.length >= 2 && stripped.length <= 32 && !/\d/.test(stripped)) {
+      extracted.village = stripped;
     }
   }
 
-  // Name extraction (English / Tenglish patterns)
-  const nameMatch = input.match(/(?:na peru|my name is|name is|name[:\s]+)\s*([A-Za-z][A-Za-z\s]{1,22}?)(?=[,.;\n]| age| aged| \d|$)/i);
-  if (nameMatch) extracted.name = nameMatch[1].trim().replace(/\b\w/g, (c) => c.toUpperCase());
+  // Name extraction (English / Tenglish / Telugu script patterns)
+  const nameMatchEn = input.match(/(?:na peru|naa peru|my name is|name is|name[:\s]+)\s*([A-Za-z][A-Za-z\s]{1,22}?)(?=[,.;\n]| age| aged| \d|$)/i);
+  const nameMatchTe = input.match(/(?:నా పేరు|పేరు)\s*[:\-]?\s*([\u0C00-\u0C7F A-Za-z]{2,22}?)(?=[,.;\n]| నా | వయ| \d| గారు|$)/);
+  if (nameMatchEn) extracted.name = nameMatchEn[1].trim().replace(/\b\w/g, (c) => c.toUpperCase());
+  else if (nameMatchTe) extracted.name = nameMatchTe[1].trim();
 
-  // Age extraction
-  const ageMatch = text.match(/(?:age|aged|years|yrs|vayasu|వయస్సు)\s*[:\-]?\s*(\d{1,3})/i) || text.match(/(\d{1,3})\s*(?:years|yrs|ఏళ్లు)/i);
+  // Age extraction (English / Tenglish / Telugu script)
+  const ageMatch =
+    text.match(/(?:age|aged|years|yrs|vayasu|వయస్సు|వయసు)\s*[:\-]?\s*(\d{1,3})/i) ||
+    text.match(/(\d{1,3})\s*(?:years|yrs|సంవత్సరాలు|సంవత్సరాల|ఏళ్లు|ఏళ్ళు)/i);
   if (ageMatch) extracted.age = ageMatch[1];
 
-  // Mobile number
-  const phoneMatch = input.match(/(?:\+91[\s-]?)?([6-9]\d{9})/);
+  // Mobile number (supports spaces inside digits e.g. 98765 43210)
+  const compactDigits = input.replace(/[\s\-()]/g, "");
+  const phoneMatch = compactDigits.match(/(?:\+91)?([6-9]\d{9})/);
   if (phoneMatch) extracted.phone = phoneMatch[1];
 
-  // Common Vizag / AP towns
-  const places = ["Pendurthi", "Anakapalle", "Bheemunipatnam", "Bheemili", "Visakhapatnam", "Vizag", "Gajuwaka", "Madhurawada", "Vizianagaram", "Srikakulam", "Araku", "Narsipatnam", "Yelamanchili", "Kakinada", "Vijayawada", "Guntur", "Tirupati"];
-  for (const p of places) {
-    if (text.includes(p.toLowerCase())) {
-      if (["Visakhapatnam", "Vizag", "Vizianagaram", "Srikakulam", "Kakinada", "Guntur", "Tirupati"].includes(p)) {
-        extracted.district = p === "Vizag" ? "Visakhapatnam" : p;
-        if (!extracted.village) extracted.village = extracted.district;
-      } else {
-        extracted.village = p;
-        extracted.district = "Visakhapatnam";
-      }
+  // Common Vizag / AP towns (English + Telugu script)
+  const placeMap = [
+    ["Pendurthi", "Visakhapatnam", ["pendurthi", "పెందుర్తి"]],
+    ["Anakapalle", "Anakapalli", ["anakapalle", "anakapalli", "అనకాపల్లి"]],
+    ["Bheemunipatnam", "Visakhapatnam", ["bheemunipatnam", "bheemili", "భీమునిపట్నం", "భీమిలి"]],
+    ["Gajuwaka", "Visakhapatnam", ["gajuwaka", "గాజువాక"]],
+    ["Madhurawada", "Visakhapatnam", ["madhurawada", "మధురవాడ"]],
+    ["Narsipatnam", "Anakapalli", ["narsipatnam", "నర్సీపట్నం"]],
+    ["Yelamanchili", "Anakapalli", ["yelamanchili", "ఎలమంచిలి"]],
+    ["Araku", "ASR", ["araku", "అరకు"]],
+    ["Visakhapatnam", "Visakhapatnam", ["visakhapatnam", "vizag", "విశాఖపట్నం", "వైజాగ్"]],
+    ["Vizianagaram", "Vizianagaram", ["vizianagaram", "విజయనగరం"]],
+    ["Srikakulam", "Srikakulam", ["srikakulam", "శ్రీకాకుళం"]],
+    ["Kakinada", "Kakinada", ["kakinada", "కాకినాడ"]],
+    ["Vijayawada", "NTR", ["vijayawada", "విజయవాడ"]],
+    ["Guntur", "Guntur", ["guntur", "గుంటూరు"]],
+    ["Tirupati", "Tirupati", ["tirupati", "తిరుపతి"]],
+  ];
+  for (const [place, dist, terms] of placeMap) {
+    if (terms.some((t) => text.includes(t))) {
+      extracted.village = place;
+      extracted.district = dist;
       break;
     }
   }
 
-  // Rice card & SADAREM flags
-  if (/(rice card|ration card|white card).{0,12}(undi|yes|have|ఉంది)/i.test(text)) extracted.rice_card = "Yes";
-  if (/(rice card|ration card).{0,12}(ledu|no|don'?t|లేదు)/i.test(text)) extracted.rice_card = "No";
-  if (/(sadarem).{0,16}(ledu|inka ledu|no|don'?t|లేదు)/i.test(text)) extracted.sadarem = "No";
-  else if (/(sadarem).{0,12}(undi|yes|have|ఉంది)/i.test(text)) extracted.sadarem = "Yes";
+  // Rice card & SADAREM flags (English + Tenglish + Telugu script)
+  if (/(rice card|ration card|white card|రైస్ కార్డ్|రేషన్ కార్డు|రేషన్ కార్డ్).{0,18}(undi|yes|have|ఉంది|ఉన్నది)/i.test(input)) extracted.rice_card = "Yes";
+  if (/(rice card|ration card|white card|రైస్ కార్డ్|రేషన్ కార్డు|రేషన్ కార్డ్).{0,18}(ledu|no|don'?t|లేదు)/i.test(input)) extracted.rice_card = "No";
+  if (/(sadarem|సదరం).{0,22}(ledu|inka ledu|no|don'?t|లేదు|ఇంకా లేదు)/i.test(input)) extracted.sadarem = "No";
+  else if (/(sadarem|సదరం).{0,18}(undi|yes|have|ఉంది|ఉన్నది)/i.test(input)) extracted.sadarem = "Yes";
 
   // Match schemes
   const scored = state.schemes
@@ -788,6 +806,14 @@ function getFormValues() {
   };
 }
 
+function normalizeYesNo(val) {
+  const s = String(val || "").trim().toLowerCase();
+  if (!s) return "";
+  if (["yes", "y", "true", "undi", "have", "ఉంది", "అవును", "ఉన్నది"].some((k) => s === k || s.startsWith("yes"))) return "Yes";
+  if (["no", "n", "false", "ledu", "లేదు", "కాదు", "ఇంకా లేదు"].some((k) => s === k || s.startsWith("no"))) return "No";
+  return "";
+}
+
 function applyExtractedFields(fields, rawText) {
   const map = [
     ["name", "f_name"],
@@ -798,17 +824,27 @@ function applyExtractedFields(fields, rawText) {
     ["rice_card", "f_rice_card"],
     ["sadarem", "f_sadarem"],
   ];
+  let changed = 0;
   map.forEach(([key, id]) => {
-    if (fields[key]) {
+    let val = fields[key];
+    if (key === "rice_card" || key === "sadarem") val = normalizeYesNo(val);
+    if (val !== undefined && val !== null && String(val).trim() !== "") {
       const el = $(id);
-      el.value = fields[key];
-      el.classList.add("autofilled");
+      const next = String(val).trim();
+      if (el.value !== next) {
+        el.value = next;
+        el.classList.add("autofilled");
+        changed++;
+      }
     }
   });
   if (rawText) {
     const notesEl = $("f_notes");
     notesEl.value = notesEl.value ? `${notesEl.value} | ${rawText}` : rawText;
     notesEl.classList.add("autofilled");
+  }
+  if (changed > 0) {
+    showToast(`✓ Draft form updated (${changed} field${changed > 1 ? "s" : ""})!`);
   }
 }
 

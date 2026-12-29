@@ -24,7 +24,7 @@ export default async function handler(req, res) {
 Rules:
 - Never claim to approve pensions or submit directly to government servers; say you prepare a ready draft for the Swarna Grama / Ward Secretariat.
 - Match ONLY from these scheme IDs: ${JSON.stringify(schemeSummary)}.
-- Extract any applicant details mentioned (name, age, gender, village, district, phone, rice_card: "Yes"/"No"/"", sadarem: "Yes"/"No"/"", disability_note, device_needed, student_class, notes).
+- Extract any applicant details mentioned (name, age, gender, village, district, phone, rice_card: "Yes"/"No"/"", sadarem: "Yes"/"No"/"", disability_note, device_needed, student_class, notes). Never ask for a card number — only whether they have a White Rice Card.
 - Keep reply_te and reply_en VERY short and clear (1 simple sentence, easy for elderly citizens to listen to).
 - ALWAYS check which key field in Current draft form is still missing (priority: for disability schemes ask sadarem; then rice_card; then name; then age; then village; then phone). Put EXACTLY ONE short, warm next follow-up question in follow_up_te and follow_up_en. Leave follow_up empty ONLY when name, age, village, rice_card, and phone are all filled.
 - Respond ONLY with valid JSON in this exact shape:
@@ -45,8 +45,8 @@ Rules:
       },
       body: JSON.stringify({
         model: "sarvam-105b-conversations",
-        temperature: 0.2,
-        max_tokens: 240,
+        temperature: 0.15,
+        max_tokens: 450,
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: `Current draft form: ${JSON.stringify(currentForm)}\nPreferred language: ${language}\nCitizen says: "${message}"` }
@@ -61,7 +61,13 @@ Rules:
 
     const raw = data?.choices?.[0]?.message?.content || "{}";
     const jsonMatch = raw.match(/\{[\s\S]*\}/);
-    const parsed = jsonMatch ? JSON.parse(jsonMatch[0]) : { reply_en: raw, reply_te: raw, matched_scheme_ids: [], extracted_fields: {} };
+    let parsed = null;
+    if (jsonMatch) {
+      try { parsed = JSON.parse(jsonMatch[0]); } catch { parsed = null; }
+    }
+    if (!parsed || typeof parsed !== "object") {
+      return res.status(200).json({ reply_te: "", reply_en: "", matched_scheme_ids: [], extracted_fields: {}, fallback: true });
+    }
     return res.status(200).json(parsed);
   } catch (err) {
     return res.status(500).json({ error: String(err.message || err), fallback: true });

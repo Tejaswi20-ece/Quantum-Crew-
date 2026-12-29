@@ -162,6 +162,7 @@ class NivaraHandler(SimpleHTTPRequestHandler):
                     "find Dept #20 welfare schemes, auto-fill a Secretariat Application Draft, and check documents. "
                     "Never claim to approve payouts or submit directly to govt servers. "
                     "Keep reply_te and reply_en VERY short and clear (1 simple sentence, easy for elderly citizens). "
+                    "For rice_card and sadarem return ONLY 'Yes', 'No', or ''. Never ask for a card number — only whether they have it. "
                     "ALWAYS check which field in Current draft form is still empty (priority: sadarem for disability, rice_card, name, age, village, phone) "
                     "and ask EXACTLY ONE warm next question in follow_up_te and follow_up_en so the form gets completely filled through conversation. "
                     "Leave follow_up empty ONLY when name, age, village, rice_card, and phone are all filled. "
@@ -173,8 +174,8 @@ class NivaraHandler(SimpleHTTPRequestHandler):
                     "https://api.sarvam.ai/v1/chat/completions",
                     data=json.dumps({
                         "model": "sarvam-105b-conversations",
-                        "temperature": 0.2,
-                        "max_tokens": 240,
+                        "temperature": 0.15,
+                        "max_tokens": 450,
                         "messages": [
                             {"role": "system", "content": sys_prompt},
                             {"role": "user", "content": f"Current draft form: {json.dumps(current_form)}\nLanguage: {lang}\nCitizen says: {message}"},
@@ -183,11 +184,18 @@ class NivaraHandler(SimpleHTTPRequestHandler):
                     headers={"api-subscription-key": api_key, "Content-Type": "application/json"},
                     method="POST",
                 )
-                with urllib.request.urlopen(req, timeout=25) as resp:
+                with urllib.request.urlopen(req, timeout=15) as resp:
                     data = json.loads(resp.read().decode("utf-8"))
                 raw = data.get("choices", [{}])[0].get("message", {}).get("content", "{}")
                 match = re.search(r"\{[\s\S]*\}", raw)
-                parsed = json.loads(match.group(0)) if match else {"reply_te": raw, "reply_en": raw, "matched_scheme_ids": [], "extracted_fields": {}}
+                parsed = None
+                if match:
+                    try:
+                        parsed = json.loads(match.group(0))
+                    except json.JSONDecodeError:
+                        parsed = None
+                if not isinstance(parsed, dict):
+                    return self.send_json(200, {"reply_te": "", "reply_en": "", "matched_scheme_ids": [], "extracted_fields": {}, "fallback": True})
                 return self.send_json(200, parsed)
 
             return self.send_json(404, {"error": "Unknown API route"})
