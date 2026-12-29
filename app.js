@@ -21,6 +21,7 @@ const state = {
   currentAudio: null,
   activePlayBtn: null,
   speakToken: 0,
+  pendingField: "",
 };
 
 // ---------- DOM ----------
@@ -38,6 +39,7 @@ const els = {
   chatBox: $("chatBox"),
   followUpBar: $("followUpBar"),
   followUpText: $("followUpText"),
+  followUpActions: $("followUpActions"),
   textForm: $("textForm"),
   textInput: $("textInput"),
   resetBtn: $("resetBtn"),
@@ -437,19 +439,140 @@ async function handleUserQuery(text) {
   renderDocChecklist();
   setStepper(state.matchedIds.length ? 2 : 1);
 
-  if (result.follow_up_te || result.follow_up_en) {
-    els.followUpText.textContent = els.langSelect.value === "te-IN"
-      ? `${result.follow_up_te || ""} ${result.follow_up_en ? `(${result.follow_up_en})` : ""}`.trim()
-      : (result.follow_up_en || result.follow_up_te);
-    els.followUpBar.classList.remove("hidden");
-  } else {
-    els.followUpBar.classList.add("hidden");
+  // Always compute the smart next missing field question if form isn't complete yet
+  const nextFu = getNextFollowUp();
+  let fuTe = (result.follow_up_te || "").trim();
+  let fuEn = (result.follow_up_en || "").trim();
+  let fuField = nextFu?.field || "";
+  if (nextFu && !fuTe) {
+    fuTe = nextFu.te;
+    fuEn = nextFu.en;
+  } else if (!nextFu) {
+    // All core draft fields are complete!
+    fuTe = "";
+    fuEn = "";
+    fuField = "";
+  }
+  state.pendingField = fuField;
+
+  let finalTe = (result.reply_te || "").trim();
+  let finalEn = (result.reply_en || "").trim();
+  if (fuTe && !finalTe.includes(fuTe)) {
+    finalTe = `${finalTe} ${fuTe}`.trim();
+  }
+  if (fuEn && !finalEn.includes(fuEn)) {
+    finalEn = `${finalEn} ${fuEn}`.trim();
+  }
+  if (!nextFu && state.matchedIds.length) {
+    const doneTe = "మీ డ్రాఫ్ట్ ఫామ్ మొత్తం నిండిపోయింది! ఇప్పుడు క్రింద మీ పత్రాల ఫోటో అప్‌లోడ్ చేసి తనిఖీ చేయండి.";
+    const doneEn = "Your draft form is now complete! Upload document photos below to check for missing papers.";
+    if (!finalTe.includes("నిండి")) finalTe = `${finalTe} ${doneTe}`.trim();
+    if (!finalEn.includes("complete")) finalEn = `${finalEn} ${doneEn}`.trim();
   }
 
-  addChatMessage("ai", result.reply_te || "", result.reply_en || "");
+  renderFollowUp(fuField, fuTe, fuEn);
+
+  const aiBtn = addChatMessage("ai", finalTe, finalEn);
   if (els.autoSpeakToggle.checked) {
-    speakText(result.reply_te, result.reply_en);
+    speakText(finalTe, finalEn, aiBtn);
   }
+}
+
+function getNextFollowUp() {
+  if (!state.matchedIds.length) return null;
+  const v = getFormValues();
+  const needsSadarem = state.matchedIds.includes("ntr-bharosa-pwd") || state.matchedIds.includes("apdascac-aids");
+  if (needsSadarem && !v.sadarem && state.matchedIds.includes("ntr-bharosa-pwd")) {
+    return {
+      field: "sadarem",
+      te: "మీ దగ్గర ఇప్పటికే 40%+ సదరం సర్టిఫికెట్ ఉందా?",
+      en: "Do you already have a 40%+ SADAREM certificate?",
+      options: [
+        { label: "Yes • ఉంది", reply: "SADAREM certificate undi (Yes)" },
+        { label: "No • ఇంకా లేదు", reply: "SADAREM certificate inka ledu (No)" },
+      ],
+    };
+  }
+  const needsRice = state.matchedIds.some((id) => {
+    const s = state.schemes.find((x) => x.id === id);
+    return (s?.documents || []).some((d) => d.id === "rice_card");
+  });
+  if (needsRice && !v.rice_card) {
+    return {
+      field: "rice_card",
+      te: "మీ కుటుంబానికి వైట్ రైస్ కార్డ్ ఉందా?",
+      en: "Does your family have a White Rice Card (BPL)?",
+      options: [
+        { label: "Yes • ఉంది", reply: "White Rice card undi (Yes)" },
+        { label: "No • లేదు", reply: "White Rice card ledu (No)" },
+      ],
+    };
+  }
+  if (!v.name) {
+    return {
+      field: "name",
+      te: "డ్రాఫ్ట్ ఫామ్ కోసం దరఖాస్తుదారు పూర్తి పేరు చెప్పగలరా?",
+      en: "What is the applicant's full name for the draft form?",
+      options: [],
+    };
+  }
+  if (!v.age) {
+    return {
+      field: "age",
+      te: "దరఖాస్తుదారు వయస్సు ఎంత?",
+      en: "What is the applicant's age?",
+      options: [],
+    };
+  }
+  if (!v.village) {
+    return {
+      field: "village",
+      te: "మీ ఊరు లేదా మండలం పేరు ఏమిటి?",
+      en: "Which village, town, or ward are you from?",
+      options: [],
+    };
+  }
+  if (!v.phone) {
+    return {
+      field: "phone",
+      te: "చివరిగా, డ్రాఫ్ట్‌లో రాయడానికి మీ 10-అంకెల ఫోన్ నంబర్ చెప్పగలరా?",
+      en: "Lastly, what 10-digit mobile number should I put on the draft slip?",
+      options: [],
+    };
+  }
+  return null;
+}
+
+function renderFollowUp(field, fuTe, fuEn) {
+  if (!fuTe && !fuEn) {
+    els.followUpBar.classList.add("hidden");
+    els.followUpActions.innerHTML = "";
+    return;
+  }
+  els.followUpText.textContent = els.langSelect.value === "te-IN"
+    ? `${fuTe}${fuEn ? ` (${fuEn})` : ""}`
+    : (fuEn || fuTe);
+
+  const info = getNextFollowUp();
+  const opts = (info && info.field === field && info.options) ? info.options : [];
+  els.followUpActions.innerHTML = "";
+  opts.forEach((opt) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "fu-btn";
+    b.textContent = opt.label;
+    b.addEventListener("click", () => handleUserQuery(opt.reply));
+    els.followUpActions.appendChild(b);
+  });
+
+  const micQuick = document.createElement("button");
+  micQuick.type = "button";
+  micQuick.className = "fu-btn mic";
+  micQuick.textContent = "🎤 Answer by Voice";
+  micQuick.addEventListener("click", toggleRecording);
+  els.followUpActions.appendChild(micQuick);
+
+  els.followUpBar.classList.remove("hidden");
 }
 
 function cleanObj(obj) {
@@ -464,6 +587,32 @@ function cleanObj(obj) {
 function localAgentAnalyze(input) {
   const text = input.toLowerCase();
   const extracted = {};
+
+  // Direct short answer mapping based on pending follow-up question!
+  const trimmed = input.trim();
+  const isYes = /^(yes|yeah|yep|ha|haan|undi|avunu|ఉంది|అవును|ఉన్నది)/i.test(trimmed);
+  const isNo = /^(no|nope|ledu|kaadu|inka ledu|లేదు|కాదు|ఇంకా లేదు)/i.test(trimmed);
+  if (state.pendingField === "rice_card") {
+    if (isYes) extracted.rice_card = "Yes";
+    if (isNo) extracted.rice_card = "No";
+  } else if (state.pendingField === "sadarem") {
+    if (isYes) extracted.sadarem = "Yes";
+    if (isNo) extracted.sadarem = "No";
+  } else if (state.pendingField === "age" && !extracted.age) {
+    const justNum = trimmed.match(/^(\d{1,3})$/);
+    if (justNum) extracted.age = justNum[1];
+  } else if (state.pendingField === "phone" && !extracted.phone) {
+    const justPhone = trimmed.replace(/\D/g, "");
+    if (justPhone.length === 10) extracted.phone = justPhone;
+  } else if (state.pendingField === "name" && !extracted.name) {
+    if (trimmed.length >= 2 && trimmed.length <= 30 && /^[A-Za-z\s.\u0C00-\u0C7F]+$/.test(trimmed) && !isYes && !isNo) {
+      extracted.name = trimmed;
+    }
+  } else if (state.pendingField === "village" && !extracted.village) {
+    if (trimmed.length >= 2 && trimmed.length <= 32 && !/\d/.test(trimmed)) {
+      extracted.village = trimmed;
+    }
+  }
 
   // Name extraction (English / Tenglish patterns)
   const nameMatch = input.match(/(?:na peru|my name is|name is|name[:\s]+)\s*([A-Za-z][A-Za-z\s]{1,22}?)(?=[,.;\n]| age| aged| \d|$)/i);
@@ -576,6 +725,7 @@ function addChatMessage(role, teText, enText) {
   }
   els.chatBox.appendChild(div);
   els.chatBox.scrollTop = els.chatBox.scrollHeight;
+  return div.querySelector(".msg-play-btn") || null;
 }
 
 // ---------- Form Auto-Fill ----------
@@ -1048,6 +1198,7 @@ function exportSchemesJson() {
 
 function resetSession() {
   stopSpeaking();
+  state.pendingField = "";
   state.matchedIds = [];
   state.docStatus = {};
   state.uploadedPhotos = [];
@@ -1058,6 +1209,7 @@ function resetSession() {
   });
   $("f_district").value = "Visakhapatnam";
   els.followUpBar.classList.add("hidden");
+  els.followUpActions.innerHTML = "";
   els.scanStatus.classList.add("hidden");
   els.uploadedGrid.innerHTML = "";
   els.chatBox.innerHTML = `

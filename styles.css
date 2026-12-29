@@ -485,10 +485,38 @@ code {
   border: 1px solid #fcd34d;
   border-left: 4px solid var(--gold);
   border-radius: 10px;
-  padding: 9px 12px;
-  font-size: 0.82rem;
+  padding: 10px 12px;
+  font-size: 0.84rem;
   color: #78350f;
   margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.followup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.fu-btn {
+  background: #fff;
+  border: 1.5px solid #f59e0b;
+  color: #92400e;
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fu-btn:hover {
+  background: #fef3c7;
+}
+.fu-btn.mic {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: #fff;
 }
 
 .text-form {

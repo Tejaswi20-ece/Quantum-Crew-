@@ -25,7 +25,8 @@ Rules:
 - Never claim to approve pensions or submit directly to government servers; say you prepare a ready draft for the Swarna Grama / Ward Secretariat.
 - Match ONLY from these scheme IDs: ${JSON.stringify(schemeSummary)}.
 - Extract any applicant details mentioned (name, age, gender, village, district, phone, rice_card: "Yes"/"No"/"", sadarem: "Yes"/"No"/"", disability_note, device_needed, student_class, notes).
-- Keep replies concise (2-3 sentences max), friendly, and easy to speak aloud.
+- Keep reply_te / reply_en concise (1-2 sentences).
+- ALWAYS check which key field in Current draft form is still missing (priority: for disability schemes ask sadarem; then rice_card; then name; then age; then village; then phone). Put EXACTLY ONE short, warm next follow-up question in follow_up_te and follow_up_en so the conversation naturally fills the entire draft form! Leave follow_up empty ONLY when name, age, village, rice_card, and phone are all filled.
 - Respond ONLY with valid JSON in this exact shape:
 {
   "reply_te": "Friendly spoken reply in natural simple Telugu script",
