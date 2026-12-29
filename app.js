@@ -213,6 +213,7 @@ async function startSarvamRecording() {
     recorder.onstop = async () => {
       stream.getTracks().forEach((t) => t.stop());
       const blob = new Blob(state.audioChunks, { type: recorder.mimeType || "audio/webm" });
+      const cleanMime = (blob.type || "audio/webm").split(";")[0].trim();
       els.micLabel.textContent = "Understanding Telugu voice…";
       try {
         const b64 = await blobToBase64(blob);
@@ -221,7 +222,7 @@ async function startSarvamRecording() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             audioBase64: b64,
-            mimeType: blob.type || "audio/webm",
+            mimeType: cleanMime,
             languageCode: els.langSelect.value,
           }),
         });

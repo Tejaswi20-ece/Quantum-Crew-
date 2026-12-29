@@ -14,8 +14,9 @@ export default async function handler(req, res) {
     }
 
     const buffer = Buffer.from(audioBase64, "base64");
-    const ext = mimeType.includes("wav") ? "wav" : mimeType.includes("mp4") ? "mp4" : mimeType.includes("ogg") ? "ogg" : "webm";
-    const blob = new Blob([buffer], { type: mimeType });
+    const cleanMime = String(mimeType || "audio/webm").split(";")[0].trim().toLowerCase();
+    const ext = cleanMime.includes("wav") ? "wav" : cleanMime.includes("mp4") ? "mp4" : cleanMime.includes("ogg") ? "ogg" : "webm";
+    const blob = new Blob([buffer], { type: cleanMime });
     const form = new FormData();
     form.append("file", blob, `speech.${ext}`);
     form.append("model", "saaras:v4");

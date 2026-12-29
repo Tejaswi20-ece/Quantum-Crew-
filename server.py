@@ -97,7 +97,8 @@ class NivaraHandler(SimpleHTTPRequestHandler):
             body = self.read_json()
             if route == "/api/stt":
                 audio_b64 = body.get("audioBase64", "")
-                mime = body.get("mimeType", "audio/webm")
+                raw_mime = str(body.get("mimeType", "audio/webm"))
+                mime = raw_mime.split(";")[0].strip().lower() or "audio/webm"
                 lang = body.get("languageCode", "te-IN")
                 raw = base64.b64decode(audio_b64)
                 ext = "wav" if "wav" in mime else "mp4" if "mp4" in mime else "ogg" if "ogg" in mime else "webm"
