@@ -19,9 +19,13 @@ const state = {
   recognition: null,
   tesseractReady: false,
   currentAudio: null,
-  activePlayBtn: null,
   speakToken: 0,
   pendingField: "",
+  lastSpoken: {
+    te: "నమస్కారం! నేను నివార. మీ పేరు, వయస్సు, ఊరు మరియు మీకు కావలసిన సహాయం తెలుగులో లేదా Tenglish లో చెప్పండి.",
+    en: "Hello! Tell me your name, age, village, and the help you need. I will match schemes, auto-fill your draft, and check your papers.",
+  },
+  audioCache: new Map(),
 };
 
 // ---------- DOM ----------
@@ -35,6 +39,7 @@ const els = {
   micLabel: $("micLabel"),
   micHint: $("micHint"),
   autoSpeakToggle: $("autoSpeakToggle"),
+  replayVoiceBtn: $("replayVoiceBtn"),
   stopVoiceBtn: $("stopVoiceBtn"),
   chatBox: $("chatBox"),
   followUpBar: $("followUpBar"),
@@ -141,6 +146,11 @@ function setStepper(step) {
 // ---------- Events ----------
 function bindEvents() {
   els.micBtn.addEventListener("click", toggleRecording);
+  els.replayVoiceBtn.addEventListener("click", () => {
+    if (state.lastSpoken && (state.lastSpoken.te || state.lastSpoken.en)) {
+      speakText(state.lastSpoken.te, state.lastSpoken.en);
+    }
+  });
   els.stopVoiceBtn.addEventListener("click", stopSpeaking);
 
   document.querySelectorAll(".chip[data-sample]").forEach((btn) => {
@@ -311,7 +321,12 @@ function blobToBase64(blob) {
   });
 }
 
-// ---------- Voice Output (Sarvam Bulbul TTS + Browser Fallback + Stop Control) ----------
+// ---------- Voice Output (Sarvam Bulbul TTS + Instant Replay Cache + Stop Control) ----------
+function setSpeakingUI(isSpeaking) {
+  els.stopVoiceBtn.disabled = !isSpeaking;
+  els.stopVoiceBtn.classList.toggle("is-speaking", isSpeaking);
+}
+
 function stopSpeaking() {
   state.speakToken++;
   if (state.currentAudio) {
@@ -324,52 +339,65 @@ function stopSpeaking() {
   if ("speechSynthesis" in window) {
     try { window.speechSynthesis.cancel(); } catch {}
   }
-  if (state.activePlayBtn) {
-    state.activePlayBtn.textContent = "🔊 Play Voice";
-    state.activePlayBtn.classList.remove("playing");
-    state.activePlayBtn = null;
-  }
-  els.stopVoiceBtn.classList.add("hidden");
+  setSpeakingUI(false);
 }
 
-async function speakText(textTe, textEn, btnEl = null) {
-  // Clicking the currently playing button toggles it off!
-  if (btnEl && state.activePlayBtn === btnEl) {
-    stopSpeaking();
-    return;
-  }
+async function speakText(textTe, textEn) {
   stopSpeaking();
   const myToken = state.speakToken;
 
-  const speakStr = (els.langSelect.value === "te-IN" ? (textTe || textEn) : (textEn || textTe)) || "";
+  const lang = els.langSelect.value;
+  const speakStr = (lang === "te-IN" ? (textTe || textEn) : (textEn || textTe)) || "";
   if (!speakStr.trim()) return;
 
-  if (btnEl) {
-    state.activePlayBtn = btnEl;
-    btnEl.textContent = "⏹ Stop Voice";
-    btnEl.classList.add("playing");
+  // Save for instant Replay button
+  state.lastSpoken = { te: textTe || "", en: textEn || "" };
+  els.replayVoiceBtn.disabled = false;
+  setSpeakingUI(true);
+
+  const cacheKey = `${lang}::${speakStr}`;
+  const playBase64 = async (b64, mime = "audio/mpeg") => {
+    if (myToken !== state.speakToken) return;
+    const audio = new Audio(`data:${mime};base64,${b64}`);
+    state.currentAudio = audio;
+    audio.onended = () => setSpeakingUI(false);
+    audio.onerror = () => setSpeakingUI(false);
+    await audio.play();
+  };
+
+  // Instant 0ms Replay from cache!
+  if (state.audioCache.has(cacheKey)) {
+    const cached = state.audioCache.get(cacheKey);
+    try {
+      await playBase64(cached.b64, cached.mime);
+      return;
+    } catch {}
   }
-  els.stopVoiceBtn.classList.remove("hidden");
 
   if (state.sarvamLive) {
     try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 9000);
       const res = await fetch("/api/tts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: ctrl.signal,
         body: JSON.stringify({
           text: speakStr,
-          languageCode: els.langSelect.value,
+          languageCode: lang,
           speaker: "priya",
         }),
       });
+      clearTimeout(timer);
       const data = await res.json();
       if (myToken !== state.speakToken) return;
       if (res.ok && data.audioBase64) {
-        const audio = new Audio(`data:${data.mimeType || "audio/mpeg"};base64,${data.audioBase64}`);
-        state.currentAudio = audio;
-        audio.onended = stopSpeaking;
-        audio.onerror = stopSpeaking;
-        await audio.play();
+        const mime = data.mimeType || "audio/mpeg";
+        if (state.audioCache.size > 15) {
+          state.audioCache.delete(state.audioCache.keys().next().value);
+        }
+        state.audioCache.set(cacheKey, { b64: data.audioBase64, mime });
+        await playBase64(data.audioBase64, mime);
         return;
       }
     } catch (err) {
@@ -377,35 +405,56 @@ async function speakText(textTe, textEn, btnEl = null) {
     }
   }
 
+  if (myToken !== state.speakToken) return;
+
   // Browser speechSynthesis fallback
   if ("speechSynthesis" in window) {
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(speakStr);
-    utter.lang = els.langSelect.value;
+    utter.lang = lang;
     utter.rate = 0.96;
     const voices = window.speechSynthesis.getVoices();
     const teVoice = voices.find((v) => v.lang.toLowerCase().startsWith("te"));
     const inVoice = voices.find((v) => v.lang.toLowerCase().includes("en-in"));
-    if (els.langSelect.value === "te-IN" && teVoice) utter.voice = teVoice;
+    if (lang === "te-IN" && teVoice) utter.voice = teVoice;
     else if (inVoice) utter.voice = inVoice;
-    utter.onend = stopSpeaking;
-    utter.onerror = stopSpeaking;
+    utter.onend = () => setSpeakingUI(false);
+    utter.onerror = () => setSpeakingUI(false);
     window.speechSynthesis.speak(utter);
   } else {
-    stopSpeaking();
+    setSpeakingUI(false);
   }
 }
 
-// ---------- Agent Logic (Sarvam Chat API + Smart Local Extraction Engine) ----------
+// ---------- Agent Logic (Fast Local Instant Preview + Sarvam Chat API) ----------
 async function handleUserQuery(text) {
   addChatMessage("user", text, "");
-  let result = null;
 
+  // Instant local pass so user sees form fill & schemes immediately (0ms wait!)
+  const local = localAgentAnalyze(text);
+  applyExtractedFields(local.extracted_fields || {}, text);
+  if (local.matched_scheme_ids?.length) {
+    state.matchedIds = Array.from(new Set([...state.matchedIds, ...local.matched_scheme_ids]));
+    renderMatchedSchemes();
+    renderDocChecklist();
+    setStepper(2);
+  }
+
+  let result = null;
   if (state.sarvamLive) {
+    const thinkingEl = document.createElement("div");
+    thinkingEl.className = "msg msg-ai msg-thinking";
+    thinkingEl.textContent = "సమాధానం సిద్ధం చేస్తున్నాను… (Checking quickly…)";
+    els.chatBox.appendChild(thinkingEl);
+    els.chatBox.scrollTop = els.chatBox.scrollHeight;
+
     try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 5000);
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: ctrl.signal,
         body: JSON.stringify({
           message: text,
           schemes: state.schemes,
@@ -413,31 +462,31 @@ async function handleUserQuery(text) {
           language: els.langSelect.value,
         }),
       });
+      clearTimeout(timer);
       if (res.ok) {
         result = await res.json();
       }
     } catch (err) {
-      console.warn("Chat API fallback to local engine:", err);
+      console.warn("Chat API fast fallback to local engine:", err);
+    } finally {
+      thinkingEl.remove();
     }
   }
 
   if (!result || (!result.matched_scheme_ids?.length && !result.reply_te && !result.reply_en)) {
-    result = localAgentAnalyze(text);
+    result = local;
   } else {
-    // Merge local keyword safety so nothing important is missed
-    const local = localAgentAnalyze(text);
     const mergedIds = Array.from(new Set([...(result.matched_scheme_ids || []), ...local.matched_scheme_ids]));
     result.matched_scheme_ids = mergedIds;
     result.extracted_fields = { ...local.extracted_fields, ...(cleanObj(result.extracted_fields)) };
+    applyExtractedFields(result.extracted_fields || {}, "");
+    if (result.matched_scheme_ids?.length) {
+      state.matchedIds = Array.from(new Set([...state.matchedIds, ...result.matched_scheme_ids]));
+    }
+    renderMatchedSchemes();
+    renderDocChecklist();
+    setStepper(state.matchedIds.length ? 2 : 1);
   }
-
-  applyExtractedFields(result.extracted_fields || {}, text);
-  if (result.matched_scheme_ids?.length) {
-    state.matchedIds = Array.from(new Set([...state.matchedIds, ...result.matched_scheme_ids]));
-  }
-  renderMatchedSchemes();
-  renderDocChecklist();
-  setStepper(state.matchedIds.length ? 2 : 1);
 
   // Always compute the smart next missing field question if form isn't complete yet
   const nextFu = getNextFollowUp();
@@ -448,7 +497,6 @@ async function handleUserQuery(text) {
     fuTe = nextFu.te;
     fuEn = nextFu.en;
   } else if (!nextFu) {
-    // All core draft fields are complete!
     fuTe = "";
     fuEn = "";
     fuField = "";
@@ -472,9 +520,10 @@ async function handleUserQuery(text) {
 
   renderFollowUp(fuField, fuTe, fuEn);
 
-  const aiBtn = addChatMessage("ai", finalTe, finalEn);
+  state.lastSpoken = { te: finalTe, en: finalEn };
+  addChatMessage("ai", finalTe, finalEn);
   if (els.autoSpeakToggle.checked) {
-    speakText(finalTe, finalEn, aiBtn);
+    speakText(finalTe, finalEn);
   }
 }
 
@@ -718,14 +767,10 @@ function addChatMessage(role, teText, enText) {
       <div class="msg-meta">Nivara • నివార</div>
       ${teText ? `<div class="msg-te">${escapeHtml(teText)}</div>` : ""}
       ${enText ? `<div class="msg-en">${escapeHtml(enText)}</div>` : ""}
-      <button class="msg-play-btn" type="button">🔊 Play Voice</button>
     `;
-    const playBtn = div.querySelector(".msg-play-btn");
-    playBtn.addEventListener("click", () => speakText(teText, enText, playBtn));
   }
   els.chatBox.appendChild(div);
   els.chatBox.scrollTop = els.chatBox.scrollHeight;
-  return div.querySelector(".msg-play-btn") || null;
 }
 
 // ---------- Form Auto-Fill ----------
@@ -813,6 +858,57 @@ function getRequiredDocs() {
   return Array.from(seen.values());
 }
 
+const DOC_HOW_TO_GET = {
+  aadhaar: {
+    te: "ఆధార్ లేకపోతే: దగ్గరలోని సచివాలయం / ఆధార్ సేవా కేంద్రం (Meeseva) కి జనన ధృవీకరణ లేదా రేషన్ కార్డ్ తీసుకెళ్లి నమోదు చేసుకోండి.",
+    en: "Visit nearest Aadhaar Seva Kendra / Secretariat with Birth Certificate or family ID to enroll/update."
+  },
+  rice_card: {
+    te: "వైట్ రైస్ కార్డ్ లేకపోతే: మీ సచివాలయంలో కుటుంబ సభ్యుల ఆధార్ కార్డులతో కొత్త రైస్ కార్డ్ కోసం అప్లై చేయండి (లేదా తహసీల్దార్ కార్యాలయంలో ఆదాయ ధృవీకరణ పత్రం తీసుకోండి).",
+    en: "Apply for a new Rice Card at Swarna Grama / Ward Secretariat with family Aadhaar cards (or get an Income Certificate via Meeseva)."
+  },
+  age_proof: {
+    te: "వయస్సు రుజువు లేకపోతే: ఓటర్ ఐడి, స్కూల్ సర్టిఫికెట్, లేదా ప్రభుత్వ ఆసుపత్రి వైద్యుడి వయస్సు ధృవీకరణ పత్రం తీసుకోండి.",
+    en: "Use Voter ID, school certificate, Aadhaar DoB, or a Govt Hospital Age Assessment certificate."
+  },
+  passbook: {
+    te: "బ్యాంక్ పాస్‌బుక్ లేకపోతే: దగ్గరలోని ప్రభుత్వ బ్యాంక్ / పోస్ట్ ఆఫీస్‌లో ఆధార్ + ఫోటోతో జీరో-బ్యాలెన్స్ ఖాతా తెరిచి Aadhaar/NPCI లింక్ చేయండి.",
+    en: "Open a zero-balance Aadhaar-seeded account at any nearby Bank or Post Office (takes 1 visit with Aadhaar + 2 photos)."
+  },
+  death_cert: {
+    te: "మరణ ధృవీకరణ పత్రం లేకపోతే: మీ సచివాలయం లేదా మున్సిపల్ / గ్రామ పంచాయతీ రిజిస్ట్రార్ ఆఫీస్‌లో (Meeseva) హాస్పిటల్ స్లిప్ లేదా సాక్షి పత్రంతో అప్లై చేయండి.",
+    en: "Apply at local Municipal / Panchayat Registrar or Meeseva with hospital/cremation record and applicant Aadhaar."
+  },
+  sadarem: {
+    te: "సదరం సర్టిఫికెట్ లేకపోతే: ముందుగా సచివాలయంలో ఆధార్ + చిరునామా రుజువు + 2 ఫోటోలతో SADAREM మెడికల్ బోర్డు స్లాట్ బుక్ చేయండి!",
+    en: "Book a SADAREM Medical Board slot at your Swarna Grama / Ward Secretariat (Aadhaar + Address Proof + 2 photos + past medical papers)."
+  },
+  photo: {
+    te: "పాస్‌పోర్ట్ ఫోటో లేకపోతే: దగ్గరలోని ఫోటో స్టూడియో / మీసేవలో 2 నిమిషాల్లో కొత్త ఫోటోలు తీసుకోండి.",
+    en: "Take 2 recent passport-size photos at any local studio/Meeseva shop."
+  },
+  bonafide: {
+    te: "స్కూల్ బోనఫైడ్ లేకపోతే: పిల్లల స్కూల్/కాలేజీ ప్రిన్సిపాల్ ఆఫీస్‌లో హాజరు మరియు స్టడీ సర్టిఫికెట్ అడగండి.",
+    en: "Request a signed Bonafide & 75%+ attendance confirmation from the child's School/College Principal."
+  },
+  gas_book: {
+    te: "గ్యాస్ పాస్‌బుక్ లేకపోతే: మీ ఇండేన్ / HP / భారత్ గ్యాస్ డిస్ట్రిబ్యూటర్ దగ్గర డూప్లికేట్ బుక్ లేదా కన్స్యూమర్ నంబర్ స్లిప్ తీసుకోండి.",
+    en: "Visit your Indane / HP / Bharat Gas distributor with Aadhaar to get your consumer slip or duplicate book."
+  },
+  birth_cert: {
+    te: "జనన ధృవీకరణ పత్రం లేకపోతే: ఆసుపత్రి డిశ్చార్జ్ స్లిప్ మరియు తల్లిదండ్రుల ఆధార్‌తో మున్సిపల్/పంచాయతీ రిజిస్ట్రార్ లేదా Meeseva లో అప్లై చేయండి.",
+    en: "Apply at Municipal/Panchayat Registrar or Meeseva with hospital birth record and parents' Aadhaar."
+  },
+  address_proof: {
+    te: "చిరునామా రుజువు లేకపోతే: తాజా కరెంట్ బిల్లు, గ్యాస్ బిల్లు, లేదా ఓటర్ ఐడి తీసుకోండి.",
+    en: "Use your latest electricity bill, LPG gas bill, or Voter ID card."
+  },
+  medical_records: {
+    te: "పాత మెడికల్ రిపోర్ట్స్ తప్పనిసరి కాదు—ఉంటే మెడికల్ బోర్డు పరీక్షకు సహాయపడుతుంది.",
+    en: "Optional, though any old prescriptions or hospital reports help speed up the Medical Board review."
+  },
+};
+
 function renderDocChecklist() {
   const docs = getRequiredDocs();
   if (!docs.length) {
@@ -833,18 +929,25 @@ function renderDocChecklist() {
   els.docChecklist.innerHTML = docs
     .map((d) => {
       const ok = Boolean(state.docStatus[d.id]);
+      const help = DOC_HOW_TO_GET[d.id];
       return `
         <div class="doc-row ${ok ? "ok" : "missing"}">
-          <div class="doc-row-left">
-            <span class="doc-check-icon">${ok ? "✅" : "⚠️"}</span>
-            <div>
-              <div class="doc-label">${escapeHtml(d.label)} ${d.required ? "" : "(Optional)"}</div>
-              <div class="doc-label-te">${escapeHtml(d.label_te || "")}</div>
+          <div class="doc-row-main">
+            <div class="doc-row-left">
+              <span class="doc-check-icon">${ok ? "✅" : "⚠️"}</span>
+              <div>
+                <div class="doc-label">${escapeHtml(d.label)} ${d.required ? "" : "(Optional)"}</div>
+                <div class="doc-label-te">${escapeHtml(d.label_te || "")}</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-shrink:0;">
+              ${!ok && help ? `<button class="doc-help-btn" type="button" data-help-id="${escapeHtml(d.id)}">How to Get?</button>` : ""}
+              <button class="doc-toggle" type="button" data-doc-id="${escapeHtml(d.id)}">
+                ${ok ? "Mark Missing" : "Mark Ready"}
+              </button>
             </div>
           </div>
-          <button class="doc-toggle" type="button" data-doc-id="${escapeHtml(d.id)}">
-            ${ok ? "Mark Missing" : "Mark Ready"}
-          </button>
+          ${!ok && help ? `<div id="help_${escapeHtml(d.id)}" class="doc-help-tip hidden"><div><strong>${escapeHtml(help.en)}</strong></div><div style="font-family:'Noto Sans Telugu',sans-serif; margin-top:2px;">${escapeHtml(help.te)}</div></div>` : ""}
         </div>`;
     })
     .join("");
@@ -854,6 +957,19 @@ function renderDocChecklist() {
       const id = btn.dataset.docId;
       state.docStatus[id] = !state.docStatus[id];
       renderDocChecklist();
+    });
+  });
+
+  els.docChecklist.querySelectorAll(".doc-help-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.helpId;
+      const tip = $(`help_${id}`);
+      const help = DOC_HOW_TO_GET[id];
+      if (!tip || !help) return;
+      tip.classList.toggle("hidden");
+      if (!tip.classList.contains("hidden")) {
+        speakText(help.te, help.en);
+      }
     });
   });
 }
@@ -1200,6 +1316,10 @@ function resetSession() {
   stopSpeaking();
   state.pendingField = "";
   state.matchedIds = [];
+  state.lastSpoken = {
+    te: "నమస్కారం! కొత్త దరఖాస్తు కోసం తెలుగులో లేదా Tenglish లో మాట్లాడండి.",
+    en: "Ready for a new citizen request! Speak or tap a sample above.",
+  };
   state.docStatus = {};
   state.uploadedPhotos = [];
   ["f_name", "f_age", "f_village", "f_phone", "f_rice_card", "f_sadarem", "f_scheme", "f_notes"].forEach((id) => {

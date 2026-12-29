@@ -447,37 +447,95 @@ code {
   color: #334155;
 }
 
-.msg-play-btn {
-  margin-top: 6px;
-  background: #fff;
-  border: 1px solid #5eead4;
-  color: var(--teal-dark);
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  cursor: pointer;
+/* Big Senior-Friendly Replay & Stop Voice Bar */
+.elder-voice-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
-.btn-stop-voice {
-  background: #fee2e2;
-  color: #991b1b;
-  border: 1.5px solid #fca5a5;
-  border-radius: 999px;
-  padding: 5px 11px;
-  font-size: 0.76rem;
+.elder-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  border: 2.5px solid transparent;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  min-height: 62px;
+}
+
+.elder-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.elder-btn-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.18;
+  text-align: left;
+}
+
+.elder-te {
+  font-family: 'Noto Sans Telugu', 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.05rem;
   font-weight: 800;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.btn-stop-voice:hover {
-  background: #fecaca;
 }
 
-.msg-play-btn.playing {
+.elder-en {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  opacity: 0.9;
+}
+
+.elder-replay {
+  background: #e0f2fe;
+  border-color: #0284c7;
+  color: #0c4a6e;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.16);
+}
+
+.elder-replay:hover:not(:disabled) {
+  background: #bae6fd;
+}
+
+.elder-stop {
   background: #fee2e2;
-  border-color: #fca5a5;
-  color: #991b1b;
+  border-color: #dc2626;
+  color: #7f1d1d;
+}
+
+.elder-stop.is-speaking {
+  background: #dc2626;
+  border-color: #991b1b;
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(220, 38, 38, 0.42);
+  animation: stopPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes stopPulse {
+  0%, 100% { box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35); }
+  50% { box-shadow: 0 6px 22px rgba(220, 38, 38, 0.65); }
+}
+
+.elder-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+  animation: none;
+}
+
+.msg-thinking {
+  font-style: italic;
+  color: var(--muted);
+  background: #f1f5f9;
+  border: 1px dashed #cbd5e1;
 }
 
 .followup-bar {
@@ -803,13 +861,42 @@ button, a.btn-outline {
 
 .doc-row {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  flex-direction: column;
+  gap: 6px;
   padding: 9px 12px;
   border-radius: 10px;
   border: 1.5px solid var(--border);
   background: #fff;
+}
+
+.doc-row-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+.doc-help-tip {
+  font-size: 0.76rem;
+  color: #7c2d12;
+  background: #fff7ed;
+  border-left: 3px solid var(--gold);
+  padding: 6px 10px;
+  border-radius: 7px;
+  line-height: 1.4;
+}
+
+.doc-help-btn {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid #f59e0b;
+  background: #fffbeb;
+  color: #92400e;
+  cursor: pointer;
+  white-space: nowrap;
 }
 
 .doc-row.ok {

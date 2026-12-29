@@ -12,7 +12,7 @@ export default async function handler(req, res) {
     if (!text || !String(text).trim()) {
       return res.status(400).json({ error: "Missing text" });
     }
-    const cleanText = String(text).slice(0, 1200);
+    const cleanText = String(text).slice(0, 700);
 
     const callTts = async (spk) => fetch("https://api.sarvam.ai/text-to-speech", {
       method: "POST",
@@ -25,7 +25,7 @@ export default async function handler(req, res) {
         target_language_code: languageCode,
         speaker: spk,
         model: "bulbul:v3",
-        speech_sample_rate: 22050,
+        speech_sample_rate: 16000,
         pace: 1.0,
         output_audio_codec: "mp3"
       })

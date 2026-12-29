@@ -117,7 +117,7 @@ class NivaraHandler(SimpleHTTPRequestHandler):
                 return self.send_json(200, {"transcript": data.get("transcript", ""), "language_code": data.get("language_code", lang)})
 
             if route == "/api/tts":
-                text = str(body.get("text", "")).strip()[:1200]
+                text = str(body.get("text", "")).strip()[:700]
                 lang = body.get("languageCode", "te-IN")
                 speaker = body.get("speaker", "priya")
                 if not text:
@@ -131,14 +131,14 @@ class NivaraHandler(SimpleHTTPRequestHandler):
                             "target_language_code": lang,
                             "speaker": spk,
                             "model": "bulbul:v3",
-                            "speech_sample_rate": 22050,
+                            "speech_sample_rate": 16000,
                             "pace": 1.0,
                             "output_audio_codec": "mp3",
                         }).encode("utf-8"),
                         headers={"api-subscription-key": api_key, "Content-Type": "application/json"},
                         method="POST",
                     )
-                    with urllib.request.urlopen(req, timeout=25) as resp:
+                    with urllib.request.urlopen(req, timeout=15) as resp:
                         return json.loads(resp.read().decode("utf-8"))
 
                 try:
@@ -161,7 +161,7 @@ class NivaraHandler(SimpleHTTPRequestHandler):
                     "You are Nivara (నివార), a warm Telugu/Tenglish/English Voice AI assistant helping AP families "
                     "find Dept #20 welfare schemes, auto-fill a Secretariat Application Draft, and check documents. "
                     "Never claim to approve payouts or submit directly to govt servers. "
-                    "Keep reply_te/reply_en to 1-2 short sentences. "
+                    "Keep reply_te and reply_en VERY short and clear (1 simple sentence, easy for elderly citizens). "
                     "ALWAYS check which field in Current draft form is still empty (priority: sadarem for disability, rice_card, name, age, village, phone) "
                     "and ask EXACTLY ONE warm next question in follow_up_te and follow_up_en so the form gets completely filled through conversation. "
                     "Leave follow_up empty ONLY when name, age, village, rice_card, and phone are all filled. "
@@ -173,8 +173,8 @@ class NivaraHandler(SimpleHTTPRequestHandler):
                     "https://api.sarvam.ai/v1/chat/completions",
                     data=json.dumps({
                         "model": "sarvam-105b-conversations",
-                        "temperature": 0.25,
-                        "max_tokens": 550,
+                        "temperature": 0.2,
+                        "max_tokens": 240,
                         "messages": [
                             {"role": "system", "content": sys_prompt},
                             {"role": "user", "content": f"Current draft form: {json.dumps(current_form)}\nLanguage: {lang}\nCitizen says: {message}"},
