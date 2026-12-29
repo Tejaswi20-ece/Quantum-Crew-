@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nivara • నివార — Telugu Voice AI Welfare Assistant</title>
+  <link rel="icon" type="image/jpeg" href="assets/nivara-logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Telugu:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Header (hidden when printing draft) -->
+  <header class="topbar no-print">
+    <div class="brand">
+      <div class="brand-logo-wrap">
+        <img src="assets/nivara-logo.jpg" alt="Nivara Logo">
+      </div>
+      <div>
+        <div class="brand-title">Nivara <span class="brand-te">• నివార</span></div>
+        <div class="brand-sub">AP Dept #20 • Care • Support • Empower</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <span id="engineBadge" class="status-badge" title="Voice AI backend status">
+        <span class="dot"></span> Checking Voice...
+      </span>
+      <select id="langSelect" class="lang-select" aria-label="Language">
+        <option value="te-IN">తెలుగు + Tenglish</option>
+        <option value="en-IN">English + Tenglish</option>
+      </select>
+      <button id="openSchemesBtn" class="btn-outline" type="button">
+        Schemes Sheet <span id="schemeCountBadge" class="mini-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container no-print">
+    <!-- Hero Strip -->
+    <section class="hero-strip">
+      <div>
+        <div class="hero-kicker">AGENTRON 2K26 • Team AG046 (Quantum Crew)</div>
+        <h1>Speak in Telugu. Leave with a <span class="gold">Ready Draft &amp; Verified Papers.</span></h1>
+        <p class="hero-desc">
+          Matches latest AP welfare schemes (incl. NTR Bharosa, Talliki Vandanam, Stree Shakti, Deepam 2.0),
+          auto-fills your Secretariat draft, and checks document photos before you travel.
+        </p>
+      </div>
+      <div class="stepper">
+        <div class="step-pill active" id="stepPill1"><span>1</span> Speak</div>
+        <div class="step-pill" id="stepPill2"><span>2</span> Draft Form</div>
+        <div class="step-pill" id="stepPill3"><span>3</span> Check Papers</div>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <!-- LEFT COLUMN: Voice Agent + Matched Schemes -->
+      <div class="col">
+        <!-- Card 1: Voice Assistant -->
+        <section class="card voice-card">
+          <div class="card-head">
+            <div>
+              <h2>1. Voice Assistant <span class="te-muted">• మాట్లాడండి</span></h2>
+              <p class="card-sub">Tap the mic and speak in Telugu, English, or Tenglish — or try a sample below.</p>
+            </div>
+            <label class="toggle-wrap" title="Read replies aloud automatically">
+              <input type="checkbox" id="autoSpeakToggle" checked>
+              <span>Auto-Speak</span>
+            </label>
+          </div>
+
+          <div class="mic-area">
+            <button id="micBtn" class="mic-btn" type="button" aria-label="Tap to Speak">
+              <span class="mic-ring"></span>
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" y1="19" x2="12" y2="22"/>
+                <line x1="8" y1="22" x2="16" y2="22"/>
+              </svg>
+            </button>
+            <div class="mic-status">
+              <div id="micLabel" class="mic-label">Tap to Speak in Telugu / Tenglish</div>
+              <div id="micHint" class="mic-hint">e.g. “Na peru Lakshmi, age 68, Pendurthi, nadavatam kashtam…”</div>
+            </div>
+          </div>
+
+          <!-- Quick Demo Chips (great for noisy hackathon halls!) -->
+          <div class="quick-chips">
+            <span class="chips-label">Try sample:</span>
+            <button class="chip" type="button" data-sample="Na peru Lakshmi, age 68, Pendurthi, Visakhapatnam. Nadavatam kashtam. Em help vasthundi, em papers kavali?">👵 Old Age + Walking Stick</button>
+            <button class="chip" type="button" data-sample="Ma mother widow, name Padma, age 48, Anakapalle. Phone 9876543210. Rice card undi. Pension kavali.">👩 Widow Pension</button>
+            <button class="chip" type="button" data-sample="Ma brother ki 60% disability undi, age 24, Bheemunipatnam. SADAREM certificate inka ledu. Em cheyali?">♿ Disability + SADAREM</button>
+            <button class="chip" type="button" data-sample="Ma ammayi 8th class chaduvthundi. Talliki Vandanam mariyu Free LPG Deepam 2.0 details cheppandi.">🎒 Talliki Vandanam + Gas</button>
+          </div>
+
+          <!-- Chat Thread -->
+          <div id="chatBox" class="chat-box" aria-live="polite">
+            <div class="msg msg-ai">
+              <div class="msg-meta">Nivara • నివార</div>
+              <div class="msg-te">నమస్కారం! నేను నివార. మీ పేరు, వయస్సు, ఊరు మరియు మీకు కావలసిన సహాయం తెలుగులో లేదా Tenglish లో చెప్పండి.</div>
+              <div class="msg-en">Hello! Tell me your name, age, village, and the help you need. I will match schemes, auto-fill your draft, and check your papers.</div>
+            </div>
+          </div>
+
+          <!-- Follow-up Suggestion -->
+          <div id="followUpBar" class="followup-bar hidden">
+            <strong>Follow-up needed:</strong> <span id="followUpText"></span>
+          </div>
+
+          <!-- Text Input Fallback -->
+          <form id="textForm" class="text-form">
+            <input id="textInput" type="text" placeholder="Or type in Telugu / Tenglish / English…" autocomplete="off">
+            <button class="btn-primary" type="submit">Send</button>
+            <button id="resetBtn" class="btn-ghost" type="button" title="Start new citizen request">Reset</button>
+          </form>
+        </section>
+
+        <!-- Card 2: Matched Schemes -->
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2>Matched AP Welfare Schemes</h2>
+              <p class="card-sub">From editable local sheet (<code>data/schemes.json</code>) • Last verified 2026-12-29</p>
+            </div>
+          </div>
+          <div id="matchedSchemes" class="scheme-list">
+            <div class="empty-state">
+              Speak or tap a sample above to see matching Andhra Pradesh welfare schemes.
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Auto-Filled Application Draft + Camera Paper Check -->
+      <div class="col">
+        <!-- Card 3: Auto-Filled Application Draft Form -->
+        <section class="card draft-card">
+          <div class="card-head">
+            <div>
+              <h2>2. Auto-Filled Draft Form <span class="te-muted">• దరఖాస్తు</span></h2>
+              <p class="card-sub">Filled automatically from your voice. Review, edit if needed, then print or copy for the Secretariat.</p>
+            </div>
+            <span class="draft-badge">DRAFT ONLY</span>
+          </div>
+
+          <div class="form-grid">
+            <label>
+              <span>Applicant Name • పేరు</span>
+              <input id="f_name" type="text" placeholder="Auto-filled from voice">
+            </label>
+            <label>
+              <span>Age • వయస్సు</span>
+              <input id="f_age" type="text" placeholder="e.g. 68">
+            </label>
+            <label>
+              <span>Village / Town • ఊరు</span>
+              <input id="f_village" type="text" placeholder="e.g. Pendurthi">
+            </label>
+            <label>
+              <span>District • జిల్లా</span>
+              <input id="f_district" type="text" value="Visakhapatnam">
+            </label>
+            <label>
+              <span>Mobile Number • ఫోన్</span>
+              <input id="f_phone" type="tel" placeholder="10-digit mobile">
+            </label>
+            <label>
+              <span>White Rice Card?</span>
+              <select id="f_rice_card">
+                <option value="">Not confirmed</option>
+                <option value="Yes">Yes • ఉంది</option>
+                <option value="No">No • లేదు</option>
+              </select>
+            </label>
+            <label>
+              <span>SADAREM Certificate (if PwD)?</span>
+              <select id="f_sadarem">
+                <option value="">Not applicable / Unknown</option>
+                <option value="Yes">Yes • ఉంది</option>
+                <option value="No">No • లేదు (Book slot)</option>
+              </select>
+            </label>
+            <label>
+              <span>Selected Scheme(s) • పథకం</span>
+              <input id="f_scheme" type="text" placeholder="Auto-matched scheme">
+            </label>
+            <label class="full">
+              <span>Citizen Need / Notes • వివరాలు</span>
+              <textarea id="f_notes" rows="2" placeholder="Extracted automatically from your voice request…"></textarea>
+            </label>
+          </div>
+
+          <div class="draft-actions">
+            <button id="printDraftBtn" class="btn-amber" type="button">🖨️ Print / Save Draft PDF</button>
+            <button id="copyDraftBtn" class="btn-outline" type="button">📋 Copy Details</button>
+            <a id="portalLink" class="btn-outline" href="https://sspensions.ap.gov.in" target="_blank" rel="noopener">↗ Official AP Portal</a>
+          </div>
+          <p class="disclaimer">
+            🔒 <strong>Privacy &amp; Safety:</strong> Nivara prepares a helper draft locally in your browser—it does not submit directly to government servers or approve payouts. Final verification happens at your Swarna Grama / Ward Secretariat.
+          </p>
+        </section>
+
+        <!-- Card 4: Camera / Photo Paper Check -->
+        <section class="card checker-card">
+          <div class="card-head">
+            <div>
+              <h2>3. Camera Paper Check <span class="te-muted">• పత్రాల తనిఖీ</span></h2>
+              <p class="card-sub">Snap or upload photos of your papers. Checks clarity + text locally and warns aloud in Telugu if anything is missing!</p>
+            </div>
+            <div id="docProgressBadge" class="progress-badge">0 / 0 Ready</div>
+          </div>
+
+          <div class="upload-zone" id="uploadZone">
+            <input id="docFileInput" type="file" accept="image/*" capture="environment" multiple hidden>
+            <div class="upload-icon">📷</div>
+            <div>
+              <strong>Tap to Snap Camera Photo or Upload Papers</strong>
+              <div class="upload-sub">Runs 100% locally in your browser (Aadhaar, Rice Card, Passbook, Death Cert, SADAREM, Photo)</div>
+            </div>
+            <button id="triggerUploadBtn" class="btn-primary" type="button">Add Photo</button>
+          </div>
+
+          <div id="scanStatus" class="scan-status hidden"></div>
+
+          <!-- Required Document Checklist -->
+          <div id="docChecklist" class="doc-checklist">
+            <div class="empty-state">
+              Match a scheme first to load its exact required document checklist.
+            </div>
+          </div>
+
+          <!-- Uploaded Thumbnails & Quality Results -->
+          <div id="uploadedGrid" class="uploaded-grid"></div>
+
+          <button id="speakCheckBtn" class="btn-teal full-btn" type="button">
+            🔊 Check Missing Papers &amp; Warn Aloud in Telugu
+          </button>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Printable Secretariat Application Draft Slip (shown ONLY on Print / Save PDF!) -->
+  <section id="printSlip" class="print-only">
+    <div class="slip-header">
+      <div class="slip-brand">
+        <img src="assets/nivara-logo.jpg" alt="Nivara">
+        <div>
+          <h1>NIVARA • నివార</h1>
+          <p>Citizen Welfare Application Draft Slip — Swarna Grama / Ward Secretariat Helper</p>
+        </div>
+      </div>
+      <div class="slip-tag">DRAFT FOR DESK REVIEW<br><span id="p_date"></span></div>
+    </div>
+
+    <div class="slip-note">
+      Prepared by citizen using Nivara Voice AI (Dept #20). This is a helper draft — NOT an official submission or approval.
+    </div>
+
+    <table class="slip-table">
+      <tr><th>Matched Scheme(s)</th><td id="p_scheme">—</td></tr>
+      <tr><th>Applicant Name</th><td id="p_name">—</td></tr>
+      <tr><th>Age</th><td id="p_age">—</td></tr>
+      <tr><th>Village / Town &amp; District</th><td id="p_location">—</td></tr>
+      <tr><th>Mobile Number</th><td id="p_phone">—</td></tr>
+      <tr><th>White Rice Card (BPL)</th><td id="p_rice">—</td></tr>
+      <tr><th>SADAREM Certificate</th><td id="p_sadarem">—</td></tr>
+      <tr><th>Request Summary</th><td id="p_notes">—</td></tr>
+    </table>
+
+    <h3 class="slip-h3">Document Verification Checklist</h3>
+    <ul id="p_docs" class="slip-docs"></ul>
+
+    <div class="slip-footer">
+      <div><strong>Where to Submit:</strong> <span id="p_where">Nearest Swarna Grama / Ward Secretariat</span></div>
+      <div>Citizen Signature: _____________________</div>
+    </div>
+  </section>
+
+  <!-- Live Editable Schemes Drawer / Modal (Shows Judges How Updates Work!) -->
+  <div id="schemesModal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" id="closeModalBackdrop"></div>
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="modalTitle">Live AP Schemes Sheet (Always Up-to-Date)</h2>
+          <p class="card-sub">When government circulars change, add or update a scheme here — Nivara adapts instantly!</p>
+        </div>
+        <button id="closeModalBtn" class="btn-ghost" type="button">✕ Close</button>
+      </div>
+
+      <form id="addSchemeForm" class="add-scheme-form">
+        <h3>+ Add / Update Scheme (Live Demo)</h3>
+        <div class="form-grid">
+          <label><span>Scheme Name</span><input id="ns_name" type="text" required placeholder="e.g. NTR Bharosa Enhanced"></label>
+          <label><span>Telugu Name</span><input id="ns_name_te" type="text" placeholder="e.g. ఎన్టీఆర్ భరోసా"></label>
+          <label><span>Benefit Amount</span><input id="ns_benefit" type="text" required placeholder="e.g. ₹5,000 / month"></label>
+          <label><span>Keywords (comma-separated)</span><input id="ns_keywords" type="text" required placeholder="e.g. farmer, rythu, pension"></label>
+          <label class="full"><span>Required Papers (comma-separated)</span><input id="ns_docs" type="text" required placeholder="e.g. Aadhaar Card, White Rice Card, Bank Passbook"></label>
+        </div>
+        <div class="draft-actions">
+          <button class="btn-amber" type="submit">Save to Live Sheet</button>
+          <button id="exportSchemesBtn" class="btn-outline" type="button">Download Updated JSON</button>
+          <button id="restoreSchemesBtn" class="btn-ghost" type="button">Restore Default Sheet</button>
+        </div>
+      </form>
+
+      <div id="allSchemesTable" class="all-schemes-list"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden no-print"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

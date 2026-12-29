@@ -1,0 +1,203 @@
+{
+  "last_updated": "2026-12-29",
+  "state": "Andhra Pradesh",
+  "department": "20. Women, Children, Differently Abled & Senior Citizens Welfare",
+  "note": "Single editable schemes file. Update a row here whenever government circulars change—no code rewrite needed.",
+  "schemes": [
+    {
+      "id": "ntr-bharosa-oap",
+      "name": "NTR Bharosa Old Age Pension",
+      "name_te": "ఎన్టీఆర్ భరోసా వృద్ధాప్య పెన్షన్",
+      "category": "Senior Citizens",
+      "benefit": "₹4,000 / month",
+      "summary": "Monthly social security pension for BPL senior citizens aged 60+ years.",
+      "summary_te": "60 ఏళ్లు నిండిన అర్హులైన వృద్ధులకు నెలకు ₹4,000 పెన్షన్.",
+      "where_to_apply": "Nearest Swarna Grama / Ward Secretariat (Sachivalayam)",
+      "portal_url": "https://sspensions.ap.gov.in",
+      "last_verified": "2026-12-29",
+      "keywords": ["old age", "senior", "60", "65", "68", "70", "75", "80", "grandmother", "grandfather", "ammamma", "tatha", "avva", "vruddha", "pension", "musali", "elder", "age", "old", "నడవ", "వృద్ధ", "పెన్షన్", "అమ్మమ్మ", "తాత", "నానమ్మ"],
+      "documents": [
+        { "id": "aadhaar", "label": "Aadhaar Card", "label_te": "ఆధార్ కార్డ్", "required": true, "ocr_terms": ["aadhaar", "uidai", "government of india", "unique identification", "dob"] },
+        { "id": "rice_card", "label": "White Rice Card (Ration Card)", "label_te": "వైట్ రైస్ కార్డ్ (రేషన్ కార్డ్)", "required": true, "ocr_terms": ["rice card", "ration", "civil supplies", "andhra pradesh", "household", "fsc"] },
+        { "id": "age_proof", "label": "Age Proof (Voter ID / School / Aadhaar DoB)", "label_te": "వయస్సు రుజువు (ఓటర్ ఐడి / పుట్టిన తేదీ)", "required": true, "ocr_terms": ["election commission", "voter", "epic", "electoral", "birth", "dob", "year of birth"] },
+        { "id": "passbook", "label": "Bank Passbook Copy (Aadhaar-linked)", "label_te": "బ్యాంక్ పాస్‌బుక్ కాపీ", "required": true, "ocr_terms": ["passbook", "ifsc", "account", "bank", "branch", "sbi", "state bank", "union bank", "andhra", "canara", "indian bank", "micr"] },
+        { "id": "photo", "label": "1 Passport-Size Photo", "label_te": "1 పాస్‌పోర్ట్ సైజ్ ఫోటో", "required": true, "ocr_terms": ["photo", "passport", "portrait"] }
+      ],
+      "follow_ups": [
+        { "field": "age", "question_en": "How old is the applicant? (Must be 60+ for Old Age Pension.)", "question_te": "దరఖాస్తుదారు వయస్సు ఎంత? వృద్ధాప్య పెన్షన్‌కు 60 ఏళ్లు నిండాలి." },
+        { "field": "rice_card", "question_en": "Does the family have a White Rice Card (BPL)?", "question_te": "మీ కుటుంబానికి వైట్ రైస్ కార్డ్ ఉందా?" }
+      ]
+    },
+    {
+      "id": "ntr-bharosa-widow",
+      "name": "NTR Bharosa Widow Pension",
+      "name_te": "ఎన్టీఆర్ భరోసా వితంతు పెన్షన్",
+      "category": "Women",
+      "benefit": "₹4,000 / month",
+      "summary": "Monthly financial support for legally recognized widows aged 18+ from BPL households.",
+      "summary_te": "18 ఏళ్లు నిండిన అర్హులైన వితంతువులకు నెలకు ₹4,000 పెన్షన్.",
+      "where_to_apply": "Nearest Swarna Grama / Ward Secretariat (Sachivalayam)",
+      "portal_url": "https://sspensions.ap.gov.in",
+      "last_verified": "2026-12-29",
+      "keywords": ["widow", "husband", "died", "passed away", "chanipoyaru", "bhartha", "leru", "vithanthu", "single woman", "భర్త", "వితంతు", "చనిపోయారు", "లేరు"],
+      "documents": [
+        { "id": "aadhaar", "label": "Aadhaar Card", "label_te": "ఆధార్ కార్డ్", "required": true, "ocr_terms": ["aadhaar", "uidai", "government of india"] },
+        { "id": "rice_card", "label": "White Rice Card (Ration Card)", "label_te": "వైట్ రైస్ కార్డ్", "required": true, "ocr_terms": ["rice card", "ration", "civil supplies"] },
+        { "id": "death_cert", "label": "Husband's Death Certificate", "label_te": "భర్త మరణ ధృవీకరణ పత్రం", "required": true, "ocr_terms": ["death certificate", "date of death", "deceased", "registrar", "municipal"] },
+        { "id": "passbook", "label": "Bank Passbook Copy (Aadhaar-linked)", "label_te": "బ్యాంక్ పాస్‌బుక్ కాపీ", "required": true, "ocr_terms": ["passbook", "ifsc", "account", "bank", "branch"] },
+        { "id": "photo", "label": "1 Passport-Size Photo", "label_te": "1 పాస్‌పోర్ట్ సైజ్ ఫోటో", "required": true, "ocr_terms": ["photo", "passport"] }
+      ],
+      "follow_ups": [
+        { "field": "death_cert", "question_en": "Do you have the spouse's Death Certificate ready?", "question_te": "మీ దగ్గర భర్త మరణ ధృవీకరణ పత్రం (Death Certificate) ఉందా?" },
+        { "field": "rice_card", "question_en": "Does the family have a White Rice Card?", "question_te": "మీ కుటుంబానికి వైట్ రైస్ కార్డ్ ఉందా?" }
+      ]
+    },
+    {
+      "id": "ntr-bharosa-pwd",
+      "name": "NTR Bharosa Disability (PwD) Pension",
+      "name_te": "ఎన్టీఆర్ భరోసా దివ్యాంగుల పెన్షన్",
+      "category": "Differently Abled",
+      "benefit": "₹6,000 – ₹10,000 / month",
+      "summary": "Monthly pension for citizens with 40%+ benchmark disability (severe/bedridden cases up to ₹10,000/mo).",
+      "summary_te": "40% లేదా అంతకంటే ఎక్కువ వైకల్యం ఉన్నవారికి నెలకు ₹6,000 నుండి ₹10,000 వరకు పెన్షన్.",
+      "where_to_apply": "Nearest Swarna Grama / Ward Secretariat (Sachivalayam)",
+      "portal_url": "https://sspensions.ap.gov.in",
+      "last_verified": "2026-12-29",
+      "keywords": ["disabled", "disability", "pwd", "handicap", "divyang", "wheelchair", "blind", "deaf", "mute", "bedridden", "paralysis", "vikalam", "sadarem", "udid", "leg", "hand", "walk", "దివ్యాంగ", "వైకల్యం", "సదరం", "వీల్"],
+      "documents": [
+        { "id": "aadhaar", "label": "Aadhaar Card", "label_te": "ఆధార్ కార్డ్", "required": true, "ocr_terms": ["aadhaar", "uidai", "government of india"] },
+        { "id": "sadarem", "label": "SADAREM / UDID Certificate (40%+)", "label_te": "సదరం / యుడిఐడి సర్టిఫికెట్ (40%+)", "required": true, "ocr_terms": ["sadarem", "udid", "disability", "percentage", "medical board", "unique disability"] },
+        { "id": "rice_card", "label": "White Rice Card (Ration Card)", "label_te": "వైట్ రైస్ కార్డ్", "required": true, "ocr_terms": ["rice card", "ration", "civil supplies"] },
+        { "id": "passbook", "label": "Bank Passbook Copy (Aadhaar-linked)", "label_te": "బ్యాంక్ పాస్‌బుక్ కాపీ", "required": true, "ocr_terms": ["passbook", "ifsc", "account", "bank", "branch"] },
+        { "id": "photo", "label": "1 Passport-Size Photo", "label_te": "1 పాస్‌పోర్ట్ సైజ్ ఫోటో", "required": true, "ocr_terms": ["photo", "passport"] }
+      ],
+      "follow_ups": [
+        { "field": "sadarem", "question_en": "Do you already have a 40%+ SADAREM certificate? (If not, we will prepare the SADAREM Slot Booking checklist first!)", "question_te": "మీ దగ్గర ఇప్పటికే 40%+ సదరం సర్టిఫికెట్ ఉందా? లేకపోతే ముందుగా సదరం స్లాట్ బుకింగ్ లిస్ట్ ఇస్తాను." }
+      ]
+    },
+    {
+      "id": "sadarem-slot",
+      "name": "SADAREM / UDID Certificate Slot Booking",
+      "name_te": "సదరం / యుడిఐడి సర్టిఫికెట్ స్లాట్ బుకింగ్",
+      "category": "Differently Abled",
+      "benefit": "Official Disability Certificate",
+      "summary": "Book a government hospital Medical Board assessment slot through your local Secretariat to receive SADAREM / UDID certification.",
+      "summary_te": "దివ్యాంగుల సర్టిఫికెట్ కోసం మీ సచివాలయంలో ప్రభుత్వ ఆసుపత్రి మెడికల్ బోర్డు స్లాట్ బుకింగ్.",
+      "where_to_apply": "Swarna Grama / Ward Secretariat → Assigned Govt Hospital Medical Board",
+      "portal_url": "https://www.swavlambancard.gov.in",
+      "last_verified": "2026-12-29",
+      "keywords": ["sadarem slot", "new sadarem", "udid apply", "no sadarem", "disability certificate", "assessment", "medical board", "certificate", "సదరం స్లాట్", "సర్టిఫికెట్"],
+      "documents": [
+        { "id": "aadhaar", "label": "Aadhaar Card", "label_te": "ఆధార్ కార్డ్", "required": true, "ocr_terms": ["aadhaar", "uidai", "government of india"] },
+        { "id": "address_proof", "label": "Address Proof (Electricity / Gas Bill / Voter ID)", "label_te": "చిరునామా రుజువు (కరెంట్ బిల్ / గ్యాస్ / ఓటర్ ఐడి)", "required": true, "ocr_terms": ["electricity", "epdcl", "gas", "voter", "election", "bill", "address"] },
+        { "id": "rice_card", "label": "White Rice Card", "label_te": "వైట్ రైస్ కార్డ్", "required": true, "ocr_terms": ["rice card", "ration", "civil supplies"] },
+        { "id": "medical_records", "label": "Previous Medical Reports / Prescriptions", "label_te": "పాత మెడికల్ రిపోర్ట్స్ / మందుల చీటీలు", "required": false, "ocr_terms": ["hospital", "doctor", "prescription", "diagnosis", "report", "medical", "mbbs", "md"] },
+        { "id": "photo", "label": "2 Recent Passport-Size Photos", "label_te": "2 పాస్‌పోర్ట్ సైజ్ ఫోటోలు", "required": true, "ocr_terms": ["photo", "passport"] }
+      ],
+      "follow_ups": [
+        { "field": "medical_records", "question_en": "Do you have any past hospital reports or prescriptions?", "question_te": "మీ దగ్గర పాత ఆసుపత్రి రిపోర్ట్స్ ఉన్నాయా?" }
+      ]
+    },
+    {
+      "id": "apdascac-aids",
+      "name": "APDASCAC Assistive Devices & Mobility Aids",
+      "name_te": "APDASCAC సహాయక పరికరాలు (వీల్‌చైర్ / వాకింగ్ స్టిక్)",
+      "category": "Differently Abled & Seniors",
+      "benefit": "Free Tricycle / Wheelchair / Walking Stick / Hearing Aid",
+      "summary": "Free mobility and assistive equipment such as walking sticks, wheelchairs, tricycles, crutches, and hearing aids.",
+      "summary_te": "అర్హులైన వృద్ధులు మరియు దివ్యాంగులకు ఉచిత వాకింగ్ స్టిక్, వీల్‌చైర్, ట్రైసైకిల్ మరియు వినికిడి యంత్రాలు.",
+      "where_to_apply": "APDASCAC District Office / Swarna Grama / Ward Secretariat",
+      "portal_url": "https://apdascac.ap.gov.in",
+      "last_verified": "2026-12-29",
+      "keywords": ["walking stick", "wheelchair", "tricycle", "crutches", "hearing aid", "nadavatam", "kashtam", "stick", "aids", "device", "equipment", "karra", "నడవటం", "కష్టం", "వీల్‌చైర్", "కర్ర", "వినికిడి"],
+      "documents": [
+        { "id": "aadhaar", "label": "Aadhaar Card", "label_te": "ఆధార్ కార్డ్", "required": true, "ocr_terms": ["aadhaar", "uidai", "government of india"] },
+        { "id": "rice_card", "label": "White Rice Card / Income Certificate", "label_te": "వైట్ రైస్ కార్డ్ / ఆదాయ ధృవీకరణ పత్రం", "required": true, "ocr_terms": ["rice card", "ration", "income", "tahsildar", "meeseva"] },
+        { "id": "sadarem", "label": "SADAREM Certificate (for PwD devices)", "label_te": "సదరం సర్టిఫికెట్ (దివ్యాంగులకు)", "required": false, "ocr_terms": ["sadarem", "udid", "disability"] },
+        { "id": "photo", "label": "2 Passport-Size Photos", "label_te": "2 పాస్‌పోర్ట్ సైజ్ ఫోటోలు", "required": true, "ocr_terms": ["photo", "passport"] }
+      ],
+      "follow_ups": [
+        { "field": "device_type", "question_en": "Which assistive device do you need (walking stick, wheelchair, tricycle, or hearing aid)?", "question_te": "మీకు ఏ పరికరం కావాలి? (వాకింగ్ స్టిక్, వీల్‌చైర్, ట్రైసైకిల్, లేదా వినికిడి యంత్రం?)" }
+      ]
+    },
+    {
+      "id": "talliki-vandanam",
+      "name": "Talliki Vandanam Scheme",
+      "name_te": "తల్లికి వందనం పథకం",
+      "category": "Women & Children",
+      "benefit": "₹15,000 / year per student",
+      "summary": "Annual education assistance for mothers of eligible students in Class 1 to Intermediate (₹13,000 DBT + ₹2,000 school maintenance).",
+      "summary_te": "1 నుండి ఇంటర్మీడియట్ వరకు చదివే ప్రతి విద్యార్థి తల్లికి ఏడాదికి ₹15,000 విద్యా సహాయం.",
+      "where_to_apply": "Child's School / Swarna Grama / Ward Secretariat",
+      "portal_url": "https://gsws-nbm.ap.gov.in",
+      "last_verified": "2026-12-29",
+      "keywords": ["talliki", "vandanam", "school", "student", "child", "children", "education", "study", "inter", "kid", "pillalu", "chaduvu", "amma", "mother", "తల్లికి", "వందనం", "స్కూల్", "పిల్లలు", "చదువు"],
+      "documents": [
+        { "id": "aadhaar", "label": "Mother & Student Aadhaar Cards", "label_te": "తల్లి మరియు విద్యార్థి ఆధార్ కార్డులు", "required": true, "ocr_terms": ["aadhaar", "uidai", "government of india"] },
+        { "id": "rice_card", "label": "White Rice Card", "label_te": "వైట్ రైస్ కార్డ్", "required": true, "ocr_terms": ["rice card", "ration", "civil supplies"] },
+        { "id": "passbook", "label": "Mother's NPCI/Aadhaar-linked Bank Passbook", "label_te": "తల్లి బ్యాంక్ పాస్‌బుక్ (NPCI లింక్)", "required": true, "ocr_terms": ["passbook", "ifsc", "account", "bank", "branch"] },
+        { "id": "bonafide", "label": "School Bonafide / Attendance Proof (75%+)", "label_te": "స్కూల్ బోనఫైడ్ / హాజరు పత్రం (75%+)", "required": true, "ocr_terms": ["bonafide", "school", "student", "principal", "study certificate", "college", "attendance"] }
+      ],
+      "follow_ups": [
+        { "field": "student_class", "question_en": "Which class is the child studying in (Class 1–12)?", "question_te": "పిల్లలు ఏ తరగతి చదువుతున్నారు? (1 నుండి ఇంటర్మీడియట్ వరకు)" }
+      ]
+    },
+    {
+      "id": "stree-shakti",
+      "name": "Stree Shakti — Free Bus Travel",
+      "name_te": "స్త్రీ శక్తి — ఉచిత బస్సు ప్రయాణం",
+      "category": "Women",
+      "benefit": "Free APSRTC Bus Travel (Zero-Fare Ticket)",
+      "summary": "Free travel for women, girls, and transgender domiciled citizens of AP on eligible non-luxury APSRTC buses.",
+      "summary_te": "ఆంధ్రప్రదేశ్ మహిళలు, బాలికలు మరియు ట్రాన్స్‌జెండర్ పౌరులకు ఎంపిక చేసిన APSRTC బస్సుల్లో ఉచిత ప్రయాణం.",
+      "where_to_apply": "Carry valid AP ID directly while boarding APSRTC bus",
+      "portal_url": "https://www.apsrtc.ap.gov.in",
+      "last_verified": "2026-12-29",
+      "keywords": ["bus", "free bus", "stree shakti", "travel", "rtc", "apsrtc", "ticket", "women travel", "బస్సు", "స్త్రీ శక్తి", "ఉచిత"],
+      "documents": [
+        { "id": "aadhaar", "label": "Valid AP Residence / Photo ID (Aadhaar / Voter ID)", "label_te": "ఆంధ్రప్రదేశ్ చిరునామా / ఫోటో ఐడి (ఆధార్ / ఓటర్ ఐడి)", "required": true, "ocr_terms": ["aadhaar", "uidai", "voter", "election", "andhra pradesh"] }
+      ],
+      "follow_ups": []
+    },
+    {
+      "id": "deepam-2",
+      "name": "Deepam 2.0 — Free LPG Cylinders",
+      "name_te": "దీపం 2.0 — ఉచిత గ్యాస్ సిలిండర్లు",
+      "category": "Women & Households",
+      "benefit": "3 Free LPG Cylinder Refills / Year",
+      "summary": "Subsidized LPG support providing 3 free gas cylinder refills per year (1 every 4 months) for eligible BPL families.",
+      "summary_te": "అర్హులైన పేద కుటుంబాలకు ఏడాదికి 3 ఉచిత గ్యాస్ సిలిండర్లు.",
+      "where_to_apply": "Gas Distributor / Swarna Grama / Ward Secretariat",
+      "portal_url": "https://gsws-nbm.ap.gov.in",
+      "last_verified": "2026-12-29",
+      "keywords": ["gas", "cylinder", "lpg", "deepam", "cooking", "stove", "refill", "గ్యాస్", "సిలిండర్", "దీపం"],
+      "documents": [
+        { "id": "aadhaar", "label": "Applicant Aadhaar Card", "label_te": "ఆధార్ కార్డ్", "required": true, "ocr_terms": ["aadhaar", "uidai", "government of india"] },
+        { "id": "rice_card", "label": "White Rice Card", "label_te": "వైట్ రైస్ కార్డ్", "required": true, "ocr_terms": ["rice card", "ration", "civil supplies"] },
+        { "id": "gas_book", "label": "Active LPG Gas Connection Passbook", "label_te": "గ్యాస్ కనెక్షన్ పాస్‌బుక్", "required": true, "ocr_terms": ["lpg", "indane", "hp gas", "bharat gas", "consumer", "cylinder", "distributor"] },
+        { "id": "passbook", "label": "Aadhaar-linked Bank Passbook", "label_te": "బ్యాంక్ పాస్‌బుక్", "required": true, "ocr_terms": ["passbook", "ifsc", "account", "bank"] }
+      ],
+      "follow_ups": []
+    },
+    {
+      "id": "gcps",
+      "name": "Girl Child Protection Scheme (GCPS)",
+      "name_te": "బాలికా సంరక్షణ పథకం",
+      "category": "Women & Children",
+      "benefit": "Long-Term Education & Welfare Bond",
+      "summary": "Supports education and financial security for eligible girl children from low-income families.",
+      "summary_te": "పేద కుటుంబాల్లోని అర్హులైన ఆడపిల్లల చదువు మరియు భవిష్యత్తు కోసం ఆర్థిక రక్షణ పథకం.",
+      "where_to_apply": "Swarna Grama / Ward Secretariat / Women & Child Welfare Office",
+      "portal_url": "https://wdcw.ap.gov.in",
+      "last_verified": "2026-12-29",
+      "keywords": ["girl child", "daughter", "ada pilla", "kuthuru", "gcps", "protection", "baby girl", "ఆడపిల్ల", "కూతురు", "బాలిక"],
+      "documents": [
+        { "id": "aadhaar", "label": "Parents & Girl Child Aadhaar Card", "label_te": "తల్లిదండ్రులు మరియు బాలిక ఆధార్ కార్డు", "required": true, "ocr_terms": ["aadhaar", "uidai"] },
+        { "id": "birth_cert", "label": "Girl Child Birth Certificate", "label_te": "జనన ధృవీకరణ పత్రం", "required": true, "ocr_terms": ["birth certificate", "date of birth", "registrar", "municipal"] },
+        { "id": "rice_card", "label": "White Rice Card / Income Certificate", "label_te": "వైట్ రైస్ కార్డ్ / ఆదాయ ధృవీకరణ పత్రం", "required": true, "ocr_terms": ["rice card", "ration", "income"] },
+        { "id": "passbook", "label": "Bank Passbook Copy", "label_te": "బ్యాంక్ పాస్‌బుక్ కాపీ", "required": true, "ocr_terms": ["passbook", "ifsc", "account", "bank"] }
+      ],
+      "follow_ups": []
+    }
+  ]
+}
